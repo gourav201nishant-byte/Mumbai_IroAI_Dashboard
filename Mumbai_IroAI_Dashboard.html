@@ -1,0 +1,927 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Mumbai Iro.AI — Brokerage Listings</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Syne:wght@400;600;700;800&family=DM+Mono:wght@300;400&display=swap" rel="stylesheet">
+<style>
+*,*::before,*::after{box-sizing:border-box;margin:0;padding:0}
+:root{
+  --bg:#0c0f1a;--surface:#141827;--surface2:#1c2236;
+  --green:#1d9e75;--green-l:rgba(29,158,117,0.12);--green-b:rgba(29,158,117,0.35);
+  --yellow:#ba7517;--yellow-l:rgba(186,117,23,0.12);--yellow-b:rgba(186,117,23,0.35);
+  --text:#e8e6f0;--muted:#6b7094;--accent:#4f8ef7;
+  --font:'Syne',sans-serif;--mono:'DM Mono',monospace;
+}
+html{font-size:16px;background:var(--bg);color:var(--text);font-family:var(--font)}
+body{min-height:100vh;padding:0 0 60px}
+
+/* ── HEADER ── */
+.header{
+  position:sticky;top:0;z-index:100;
+  background:rgba(12,15,26,0.92);backdrop-filter:blur(12px);
+  border-bottom:1px solid rgba(255,255,255,0.06);
+  padding:0 32px;
+  display:flex;align-items:center;justify-content:space-between;
+  height:60px;
+}
+.logo{font-size:18px;font-weight:800;letter-spacing:-0.03em;color:var(--text)}
+.logo span{color:var(--green)}
+.header-stats{display:flex;gap:24px;align-items:center}
+.stat{font-family:var(--mono);font-size:11px;color:var(--muted);display:flex;gap:6px;align-items:center}
+.stat-dot{width:7px;height:7px;border-radius:50%}
+.stat-dot.g{background:var(--green)}
+.stat-dot.y{background:var(--yellow)}
+.stat-num{color:var(--text);font-weight:400}
+
+/* ── HERO ── */
+.hero{
+  padding:52px 32px 36px;
+  border-bottom:1px solid rgba(255,255,255,0.04);
+}
+.hero-tag{font-family:var(--mono);font-size:11px;letter-spacing:0.14em;color:var(--green);text-transform:uppercase;margin-bottom:12px}
+.hero-title{font-size:clamp(32px,5vw,52px);font-weight:800;line-height:1.05;letter-spacing:-0.03em;margin-bottom:8px}
+.hero-title em{font-style:normal;color:var(--green)}
+.hero-sub{font-family:var(--mono);font-size:13px;color:var(--muted);margin-bottom:28px}
+
+/* ── CONTROLS ── */
+.controls{
+  padding:20px 32px;
+  display:flex;gap:12px;align-items:center;flex-wrap:wrap;
+  border-bottom:1px solid rgba(255,255,255,0.04);
+  background:var(--surface);
+}
+.search-wrap{position:relative;flex:1;min-width:200px;max-width:340px}
+.search-wrap input{
+  width:100%;background:var(--bg);border:1px solid rgba(255,255,255,0.08);
+  border-radius:6px;padding:9px 12px 9px 36px;
+  font-family:var(--mono);font-size:13px;color:var(--text);outline:none;
+  transition:border-color 0.15s;
+}
+.search-wrap input:focus{border-color:var(--green)}
+.search-icon{position:absolute;left:11px;top:50%;transform:translateY(-50%);opacity:0.4;font-size:14px}
+.filter-btn{
+  background:transparent;border:1px solid rgba(255,255,255,0.1);
+  border-radius:6px;padding:8px 16px;font-family:var(--mono);font-size:12px;
+  color:var(--muted);cursor:pointer;transition:all 0.15s;
+}
+.filter-btn:hover,.filter-btn.active{border-color:var(--green);color:var(--green);background:var(--green-l)}
+.filter-btn.yellow-active{border-color:var(--yellow);color:var(--yellow);background:var(--yellow-l)}
+.count-badge{
+  font-family:var(--mono);font-size:12px;color:var(--muted);margin-left:auto;
+  padding:6px 12px;background:var(--surface2);border-radius:6px;
+}
+.open-all-btn{
+  background:var(--green);border:none;border-radius:6px;
+  padding:8px 18px;font-family:var(--mono);font-size:12px;color:#fff;
+  cursor:pointer;transition:opacity 0.15s;
+}
+.open-all-btn:hover{opacity:0.85}
+
+/* ── GRID ── */
+.grid{
+  display:grid;
+  grid-template-columns:repeat(auto-fill,minmax(280px,1fr));
+  gap:12px;
+  padding:24px 32px;
+}
+
+/* ── CARD ── */
+@keyframes fadeup{from{opacity:0;transform:translateY(14px)}to{opacity:1;transform:none}}
+.card{
+  background:var(--surface);
+  border:1px solid rgba(255,255,255,0.05);
+  border-radius:10px;
+  padding:18px 20px 16px;
+  display:flex;flex-direction:column;gap:8px;
+  animation:fadeup 0.35s both;
+  transition:border-color 0.15s,background 0.15s;
+  position:relative;overflow:hidden;
+}
+.card::before{
+  content:'';position:absolute;top:0;left:0;right:0;height:2px;
+  border-radius:10px 10px 0 0;
+}
+.card.green::before{background:var(--green)}
+.card.yellow::before{background:var(--yellow)}
+.card:hover{border-color:rgba(255,255,255,0.12);background:var(--surface2)}
+.card-num{font-family:var(--mono);font-size:10px;color:var(--muted);letter-spacing:0.08em}
+.card-icp{
+  position:absolute;top:16px;right:16px;
+  font-family:var(--mono);font-size:10px;font-weight:400;
+  padding:2px 8px;border-radius:20px;letter-spacing:0.06em;
+}
+.green-badge{background:var(--green-l);color:var(--green);border:1px solid var(--green-b)}
+.yellow-badge{background:var(--yellow-l);color:var(--yellow);border:1px solid var(--yellow-b)}
+.card-name{font-size:14px;font-weight:700;line-height:1.3;color:var(--text);padding-right:52px}
+.card-zone{font-family:var(--mono);font-size:11px;color:var(--muted)}
+.card-actions{display:flex;gap:8px;margin-top:4px}
+.btn-open,.btn-search{
+  font-family:var(--mono);font-size:11px;padding:5px 12px;
+  border-radius:5px;border:none;cursor:pointer;text-decoration:none;
+  transition:opacity 0.12s;
+}
+.btn-open{background:var(--green);color:#fff}
+.card.yellow .btn-open{background:var(--yellow)}
+.btn-search{background:rgba(255,255,255,0.06);color:var(--muted)}
+.btn-open:hover,.btn-search:hover{opacity:0.78}
+
+/* ── EMPTY ── */
+.empty{
+  grid-column:1/-1;text-align:center;padding:60px 20px;
+  font-family:var(--mono);font-size:13px;color:var(--muted);
+}
+
+/* ── FOOTER ── */
+.footer{
+  text-align:center;padding:24px;
+  font-family:var(--mono);font-size:11px;color:var(--muted);
+  border-top:1px solid rgba(255,255,255,0.04);
+  margin-top:20px;
+}
+</style>
+</head>
+<body>
+
+<header class="header">
+  <div class="logo">Mumbai <span>Iro.AI</span></div>
+  <div class="header-stats">
+    <div class="stat"><span class="stat-dot g"></span><span class="stat-num">46</span> Green ICP</div>
+    <div class="stat"><span class="stat-dot y"></span><span class="stat-num">24</span> Yellow ICP</div>
+    <div class="stat"><span class="stat-num">70</span> Total leads</div>
+  </div>
+</header>
+
+<section class="hero">
+  <div class="hero-tag">Exp-7B · Speed-to-Lead Audit</div>
+  <h1 class="hero-title">Mumbai <em>Brokerage</em><br>Listings</h1>
+  <div class="hero-sub">All 70 qualified brokerages · ICP-filtered · Iro.AI internal research</div>
+</section>
+
+<div class="controls">
+  <div class="search-wrap">
+    <span class="search-icon">&#9906;</span>
+    <input type="text" id="search" placeholder="Search brokerage or zone..." oninput="filterCards()">
+  </div>
+  <button class="filter-btn active" onclick="setFilter('all',this)">All (70)</button>
+  <button class="filter-btn" onclick="setFilter('green',this)">Green ICP (46)</button>
+  <button class="filter-btn" onclick="setFilter('yellow',this)" id="yellow-btn">Yellow ICP (24)</button>
+  <span class="count-badge" id="count-badge">70 shown</span>
+  <button class="open-all-btn" onclick="openAll()">Open all visible ↗</button>
+</div>
+
+<div class="grid" id="grid">
+
+        <div class="card green" style="animation-delay:0.00s">
+          <div class="card-num">01</div>
+          <div class="card-icp green-badge">Green</div>
+          <div class="card-name">RK Mumbai Realtors</div>
+          <div class="card-zone">Andheri West</div>
+          <div class="card-actions">
+            <a href="https://www.rkmumbairealtors.com" target="_blank" class="btn-open">Open listing</a>
+            <a href="https://www.99acres.com/real-estate-agents-in-mumbai-ffid" target="_blank" class="btn-search">99acres</a>
+          </div>
+        </div>
+        <div class="card green" style="animation-delay:0.02s">
+          <div class="card-num">02</div>
+          <div class="card-icp green-badge">Green</div>
+          <div class="card-name">Agrawal's Property Consulting</div>
+          <div class="card-zone">Andheri East</div>
+          <div class="card-actions">
+            <a href="https://www.agrawalsproperty.com" target="_blank" class="btn-open">Open listing</a>
+            <a href="https://www.99acres.com/real-estate-agents-in-mumbai-ffid" target="_blank" class="btn-search">99acres</a>
+          </div>
+        </div>
+        <div class="card green" style="animation-delay:0.04s">
+          <div class="card-num">03</div>
+          <div class="card-icp green-badge">Green</div>
+          <div class="card-name">MoneyTree Realty</div>
+          <div class="card-zone">Bandra/Andheri</div>
+          <div class="card-actions">
+            <a href="https://www.moneytreerealty.com" target="_blank" class="btn-open">Open listing</a>
+            <a href="https://www.99acres.com/real-estate-agents-in-mumbai-ffid" target="_blank" class="btn-search">99acres</a>
+          </div>
+        </div>
+        <div class="card green" style="animation-delay:0.05s">
+          <div class="card-num">04</div>
+          <div class="card-icp green-badge">Green</div>
+          <div class="card-name">Andheri Broker / Nimbus Realty</div>
+          <div class="card-zone">Andheri West</div>
+          <div class="card-actions">
+            <a href="https://www.andheribroker.com" target="_blank" class="btn-open">Open listing</a>
+            <a href="https://www.99acres.com/real-estate-agents-in-mumbai-ffid" target="_blank" class="btn-search">99acres</a>
+          </div>
+        </div>
+        <div class="card green" style="animation-delay:0.07s">
+          <div class="card-num">05</div>
+          <div class="card-icp green-badge">Green</div>
+          <div class="card-name">Golden Key Realty</div>
+          <div class="card-zone">Powai</div>
+          <div class="card-actions">
+            <a href="https://www.99acres.com/real-estate-agents-in-mumbai-ffid" target="_blank" class="btn-open">Open listing</a>
+            <a href="https://www.99acres.com/real-estate-agents-in-mumbai-ffid" target="_blank" class="btn-search">99acres</a>
+          </div>
+        </div>
+        <div class="card green" style="animation-delay:0.09s">
+          <div class="card-num">06</div>
+          <div class="card-icp green-badge">Green</div>
+          <div class="card-name">Aroxaa Realty</div>
+          <div class="card-zone">Andheri/Powai</div>
+          <div class="card-actions">
+            <a href="https://www.99acres.com/real-estate-agents-in-mumbai-ffid" target="_blank" class="btn-open">Open listing</a>
+            <a href="https://www.99acres.com/real-estate-agents-in-mumbai-ffid" target="_blank" class="btn-search">99acres</a>
+          </div>
+        </div>
+        <div class="card green" style="animation-delay:0.11s">
+          <div class="card-num">07</div>
+          <div class="card-icp green-badge">Green</div>
+          <div class="card-name">Able Properties Ltd.</div>
+          <div class="card-zone">Andheri West</div>
+          <div class="card-actions">
+            <a href="https://www.99acres.com/real-estate-agents-in-mumbai-ffid" target="_blank" class="btn-open">Open listing</a>
+            <a href="https://www.99acres.com/real-estate-agents-in-mumbai-ffid" target="_blank" class="btn-search">99acres</a>
+          </div>
+        </div>
+        <div class="card green" style="animation-delay:0.13s">
+          <div class="card-num">08</div>
+          <div class="card-icp green-badge">Green</div>
+          <div class="card-name">Shubham Enterprises</div>
+          <div class="card-zone">Andheri East</div>
+          <div class="card-actions">
+            <a href="https://www.99acres.com/real-estate-agents-in-mumbai-ffid" target="_blank" class="btn-open">Open listing</a>
+            <a href="https://www.99acres.com/real-estate-agents-in-mumbai-ffid" target="_blank" class="btn-search">99acres</a>
+          </div>
+        </div>
+        <div class="card green" style="animation-delay:0.14s">
+          <div class="card-num">09</div>
+          <div class="card-icp green-badge">Green</div>
+          <div class="card-name">Ishwar Property</div>
+          <div class="card-zone">Andheri/BKC</div>
+          <div class="card-actions">
+            <a href="https://www.ishwarproperty.com" target="_blank" class="btn-open">Open listing</a>
+            <a href="https://www.99acres.com/real-estate-agents-in-mumbai-ffid" target="_blank" class="btn-search">99acres</a>
+          </div>
+        </div>
+        <div class="card green" style="animation-delay:0.16s">
+          <div class="card-num">10</div>
+          <div class="card-icp green-badge">Green</div>
+          <div class="card-name">Galaxy Estates & Investments</div>
+          <div class="card-zone">Andheri East</div>
+          <div class="card-actions">
+            <a href="https://www.99acres.com/real-estate-agents-in-mumbai-ffid" target="_blank" class="btn-open">Open listing</a>
+            <a href="https://www.99acres.com/real-estate-agents-in-mumbai-ffid" target="_blank" class="btn-search">99acres</a>
+          </div>
+        </div>
+        <div class="card green" style="animation-delay:0.18s">
+          <div class="card-num">11</div>
+          <div class="card-icp green-badge">Green</div>
+          <div class="card-name">Goldenkeyrealty Powai</div>
+          <div class="card-zone">Powai</div>
+          <div class="card-actions">
+            <a href="https://www.99acres.com/real-estate-agents-in-mumbai-ffid" target="_blank" class="btn-open">Open listing</a>
+            <a href="https://www.99acres.com/real-estate-agents-in-mumbai-ffid" target="_blank" class="btn-search">99acres</a>
+          </div>
+        </div>
+        <div class="card green" style="animation-delay:0.20s">
+          <div class="card-num">12</div>
+          <div class="card-icp green-badge">Green</div>
+          <div class="card-name">PropZilla Infratech</div>
+          <div class="card-zone">Andheri West</div>
+          <div class="card-actions">
+            <a href="https://www.99acres.com/real-estate-agents-in-mumbai-ffid" target="_blank" class="btn-open">Open listing</a>
+            <a href="https://www.99acres.com/real-estate-agents-in-mumbai-ffid" target="_blank" class="btn-search">99acres</a>
+          </div>
+        </div>
+        <div class="card green" style="animation-delay:0.22s">
+          <div class="card-num">13</div>
+          <div class="card-icp green-badge">Green</div>
+          <div class="card-name">S.S. Enterprises</div>
+          <div class="card-zone">Bandra/Andheri</div>
+          <div class="card-actions">
+            <a href="https://www.99acres.com/real-estate-agents-in-mumbai-ffid" target="_blank" class="btn-open">Open listing</a>
+            <a href="https://www.99acres.com/real-estate-agents-in-mumbai-ffid" target="_blank" class="btn-search">99acres</a>
+          </div>
+        </div>
+        <div class="card green" style="animation-delay:0.23s">
+          <div class="card-num">14</div>
+          <div class="card-icp green-badge">Green</div>
+          <div class="card-name">Aamayr Estate</div>
+          <div class="card-zone">Goregaon East</div>
+          <div class="card-actions">
+            <a href="https://www.99acres.com/real-estate-agents-in-mumbai-ffid" target="_blank" class="btn-open">Open listing</a>
+            <a href="https://www.99acres.com/real-estate-agents-in-mumbai-ffid" target="_blank" class="btn-search">99acres</a>
+          </div>
+        </div>
+        <div class="card green" style="animation-delay:0.25s">
+          <div class="card-num">15</div>
+          <div class="card-icp green-badge">Green</div>
+          <div class="card-name">Radhika Realty</div>
+          <div class="card-zone">Bandra</div>
+          <div class="card-actions">
+            <a href="https://www.radhikarealty.com" target="_blank" class="btn-open">Open listing</a>
+            <a href="https://www.99acres.com/real-estate-agents-in-mumbai-ffid" target="_blank" class="btn-search">99acres</a>
+          </div>
+        </div>
+        <div class="card yellow" style="animation-delay:0.27s">
+          <div class="card-num">16</div>
+          <div class="card-icp yellow-badge">Yellow</div>
+          <div class="card-name">Yashraj Enterprises</div>
+          <div class="card-zone">Andheri West</div>
+          <div class="card-actions">
+            <a href="https://www.99acres.com/real-estate-agents-in-mumbai-ffid" target="_blank" class="btn-open">Open listing</a>
+            <a href="https://www.99acres.com/real-estate-agents-in-mumbai-ffid" target="_blank" class="btn-search">99acres</a>
+          </div>
+        </div>
+        <div class="card yellow" style="animation-delay:0.29s">
+          <div class="card-num">17</div>
+          <div class="card-icp yellow-badge">Yellow</div>
+          <div class="card-name">Kings Estate Agency</div>
+          <div class="card-zone">Andheri West</div>
+          <div class="card-actions">
+            <a href="https://www.99acres.com/real-estate-agents-in-mumbai-ffid" target="_blank" class="btn-open">Open listing</a>
+            <a href="https://www.99acres.com/real-estate-agents-in-mumbai-ffid" target="_blank" class="btn-search">99acres</a>
+          </div>
+        </div>
+        <div class="card yellow" style="animation-delay:0.31s">
+          <div class="card-num">18</div>
+          <div class="card-icp yellow-badge">Yellow</div>
+          <div class="card-name">Smart Peoples Realty Pvt.</div>
+          <div class="card-zone">Andheri West</div>
+          <div class="card-actions">
+            <a href="https://www.99acres.com/real-estate-agents-in-mumbai-ffid" target="_blank" class="btn-open">Open listing</a>
+            <a href="https://www.99acres.com/real-estate-agents-in-mumbai-ffid" target="_blank" class="btn-search">99acres</a>
+          </div>
+        </div>
+        <div class="card yellow" style="animation-delay:0.32s">
+          <div class="card-num">19</div>
+          <div class="card-icp yellow-badge">Yellow</div>
+          <div class="card-name">Versatile Realtors</div>
+          <div class="card-zone">Andheri West</div>
+          <div class="card-actions">
+            <a href="https://www.99acres.com/real-estate-agents-in-mumbai-ffid" target="_blank" class="btn-open">Open listing</a>
+            <a href="https://www.99acres.com/real-estate-agents-in-mumbai-ffid" target="_blank" class="btn-search">99acres</a>
+          </div>
+        </div>
+        <div class="card yellow" style="animation-delay:0.34s">
+          <div class="card-num">20</div>
+          <div class="card-icp yellow-badge">Yellow</div>
+          <div class="card-name">Rasal Associates</div>
+          <div class="card-zone">Thane</div>
+          <div class="card-actions">
+            <a href="https://www.99acres.com/real-estate-agents-in-mumbai-ffid" target="_blank" class="btn-open">Open listing</a>
+            <a href="https://www.99acres.com/real-estate-agents-in-mumbai-ffid" target="_blank" class="btn-search">99acres</a>
+          </div>
+        </div>
+        <div class="card green" style="animation-delay:0.36s">
+          <div class="card-num">21</div>
+          <div class="card-icp green-badge">Green</div>
+          <div class="card-name">XPOVA Realty</div>
+          <div class="card-zone">Malad East</div>
+          <div class="card-actions">
+            <a href="https://www.99acres.com/real-estate-agents-in-mumbai-ffid" target="_blank" class="btn-open">Open listing</a>
+            <a href="https://www.99acres.com/real-estate-agents-in-mumbai-ffid" target="_blank" class="btn-search">99acres</a>
+          </div>
+        </div>
+        <div class="card green" style="animation-delay:0.38s">
+          <div class="card-num">22</div>
+          <div class="card-icp green-badge">Green</div>
+          <div class="card-name">Shreejiraj Property</div>
+          <div class="card-zone">Malad East</div>
+          <div class="card-actions">
+            <a href="https://www.99acres.com/real-estate-agents-in-mumbai-ffid" target="_blank" class="btn-open">Open listing</a>
+            <a href="https://www.99acres.com/real-estate-agents-in-mumbai-ffid" target="_blank" class="btn-search">99acres</a>
+          </div>
+        </div>
+        <div class="card green" style="animation-delay:0.40s">
+          <div class="card-num">23</div>
+          <div class="card-icp green-badge">Green</div>
+          <div class="card-name">Maa Real Estate Consultant</div>
+          <div class="card-zone">Malad East</div>
+          <div class="card-actions">
+            <a href="https://www.99acres.com/real-estate-agents-in-mumbai-ffid" target="_blank" class="btn-open">Open listing</a>
+            <a href="https://www.99acres.com/real-estate-agents-in-mumbai-ffid" target="_blank" class="btn-search">99acres</a>
+          </div>
+        </div>
+        <div class="card green" style="animation-delay:0.41s">
+          <div class="card-num">24</div>
+          <div class="card-icp green-badge">Green</div>
+          <div class="card-name">Omkar Real Estates Agency</div>
+          <div class="card-zone">Borivali West</div>
+          <div class="card-actions">
+            <a href="https://www.99acres.com/real-estate-agents-in-mumbai-ffid" target="_blank" class="btn-open">Open listing</a>
+            <a href="https://www.99acres.com/real-estate-agents-in-mumbai-ffid" target="_blank" class="btn-search">99acres</a>
+          </div>
+        </div>
+        <div class="card green" style="animation-delay:0.43s">
+          <div class="card-num">25</div>
+          <div class="card-icp green-badge">Green</div>
+          <div class="card-name">DCS Property</div>
+          <div class="card-zone">Kandivali East</div>
+          <div class="card-actions">
+            <a href="https://www.99acres.com/real-estate-agents-in-mumbai-ffid" target="_blank" class="btn-open">Open listing</a>
+            <a href="https://www.99acres.com/real-estate-agents-in-mumbai-ffid" target="_blank" class="btn-search">99acres</a>
+          </div>
+        </div>
+        <div class="card yellow" style="animation-delay:0.45s">
+          <div class="card-num">26</div>
+          <div class="card-icp yellow-badge">Yellow</div>
+          <div class="card-name">RP Associate</div>
+          <div class="card-zone">Malad West</div>
+          <div class="card-actions">
+            <a href="https://www.99acres.com/real-estate-agents-in-mumbai-ffid" target="_blank" class="btn-open">Open listing</a>
+            <a href="https://www.99acres.com/real-estate-agents-in-mumbai-ffid" target="_blank" class="btn-search">99acres</a>
+          </div>
+        </div>
+        <div class="card yellow" style="animation-delay:0.47s">
+          <div class="card-num">27</div>
+          <div class="card-icp yellow-badge">Yellow</div>
+          <div class="card-name">HB Space</div>
+          <div class="card-zone">Kandivali West</div>
+          <div class="card-actions">
+            <a href="https://www.99acres.com/real-estate-agents-in-mumbai-ffid" target="_blank" class="btn-open">Open listing</a>
+            <a href="https://www.99acres.com/real-estate-agents-in-mumbai-ffid" target="_blank" class="btn-search">99acres</a>
+          </div>
+        </div>
+        <div class="card green" style="animation-delay:0.49s">
+          <div class="card-num">28</div>
+          <div class="card-icp green-badge">Green</div>
+          <div class="card-name">Best Deal Properties</div>
+          <div class="card-zone">Malad East</div>
+          <div class="card-actions">
+            <a href="https://www.99acres.com/real-estate-agents-in-mumbai-ffid" target="_blank" class="btn-open">Open listing</a>
+            <a href="https://www.99acres.com/real-estate-agents-in-mumbai-ffid" target="_blank" class="btn-search">99acres</a>
+          </div>
+        </div>
+        <div class="card green" style="animation-delay:0.50s">
+          <div class="card-num">29</div>
+          <div class="card-icp green-badge">Green</div>
+          <div class="card-name">Siddhi Vinayak Estate</div>
+          <div class="card-zone">Andheri East</div>
+          <div class="card-actions">
+            <a href="https://www.99acres.com/real-estate-agents-in-mumbai-ffid" target="_blank" class="btn-open">Open listing</a>
+            <a href="https://www.99acres.com/real-estate-agents-in-mumbai-ffid" target="_blank" class="btn-search">99acres</a>
+          </div>
+        </div>
+        <div class="card green" style="animation-delay:0.52s">
+          <div class="card-num">30</div>
+          <div class="card-icp green-badge">Green</div>
+          <div class="card-name">StoneX Properties</div>
+          <div class="card-zone">Sakinaka/Andheri</div>
+          <div class="card-actions">
+            <a href="https://www.99acres.com/real-estate-agents-in-mumbai-ffid" target="_blank" class="btn-open">Open listing</a>
+            <a href="https://www.99acres.com/real-estate-agents-in-mumbai-ffid" target="_blank" class="btn-search">99acres</a>
+          </div>
+        </div>
+        <div class="card green" style="animation-delay:0.54s">
+          <div class="card-num">31</div>
+          <div class="card-icp green-badge">Green</div>
+          <div class="card-name">Deshpande Properties</div>
+          <div class="card-zone">Borivali West</div>
+          <div class="card-actions">
+            <a href="https://www.99acres.com/real-estate-agents-in-mumbai-ffid" target="_blank" class="btn-open">Open listing</a>
+            <a href="https://www.99acres.com/real-estate-agents-in-mumbai-ffid" target="_blank" class="btn-search">99acres</a>
+          </div>
+        </div>
+        <div class="card green" style="animation-delay:0.56s">
+          <div class="card-num">32</div>
+          <div class="card-icp green-badge">Green</div>
+          <div class="card-name">Mumbai Property Network</div>
+          <div class="card-zone">Borivali West</div>
+          <div class="card-actions">
+            <a href="https://www.99acres.com/real-estate-agents-in-mumbai-ffid" target="_blank" class="btn-open">Open listing</a>
+            <a href="https://www.99acres.com/real-estate-agents-in-mumbai-ffid" target="_blank" class="btn-search">99acres</a>
+          </div>
+        </div>
+        <div class="card yellow" style="animation-delay:0.58s">
+          <div class="card-num">33</div>
+          <div class="card-icp yellow-badge">Yellow</div>
+          <div class="card-name">Vaibhav Property Hub</div>
+          <div class="card-zone">Borivali West</div>
+          <div class="card-actions">
+            <a href="https://www.99acres.com/real-estate-agents-in-mumbai-ffid" target="_blank" class="btn-open">Open listing</a>
+            <a href="https://www.99acres.com/real-estate-agents-in-mumbai-ffid" target="_blank" class="btn-search">99acres</a>
+          </div>
+        </div>
+        <div class="card yellow" style="animation-delay:0.59s">
+          <div class="card-num">34</div>
+          <div class="card-icp yellow-badge">Yellow</div>
+          <div class="card-name">Homeland Estate Consultants</div>
+          <div class="card-zone">Borivali West</div>
+          <div class="card-actions">
+            <a href="https://www.99acres.com/real-estate-agents-in-mumbai-ffid" target="_blank" class="btn-open">Open listing</a>
+            <a href="https://www.99acres.com/real-estate-agents-in-mumbai-ffid" target="_blank" class="btn-search">99acres</a>
+          </div>
+        </div>
+        <div class="card green" style="animation-delay:0.61s">
+          <div class="card-num">35</div>
+          <div class="card-icp green-badge">Green</div>
+          <div class="card-name">Tejal Realtors Pvt. Ltd.</div>
+          <div class="card-zone">Borivali East</div>
+          <div class="card-actions">
+            <a href="https://www.99acres.com/real-estate-agents-in-mumbai-ffid" target="_blank" class="btn-open">Open listing</a>
+            <a href="https://www.99acres.com/real-estate-agents-in-mumbai-ffid" target="_blank" class="btn-search">99acres</a>
+          </div>
+        </div>
+        <div class="card yellow" style="animation-delay:0.63s">
+          <div class="card-num">36</div>
+          <div class="card-icp yellow-badge">Yellow</div>
+          <div class="card-name">Arya Real Estate Agents</div>
+          <div class="card-zone">Borivali East</div>
+          <div class="card-actions">
+            <a href="https://www.99acres.com/real-estate-agents-in-mumbai-ffid" target="_blank" class="btn-open">Open listing</a>
+            <a href="https://www.99acres.com/real-estate-agents-in-mumbai-ffid" target="_blank" class="btn-search">99acres</a>
+          </div>
+        </div>
+        <div class="card yellow" style="animation-delay:0.65s">
+          <div class="card-num">37</div>
+          <div class="card-icp yellow-badge">Yellow</div>
+          <div class="card-name">City Home Associates</div>
+          <div class="card-zone">Borivali East</div>
+          <div class="card-actions">
+            <a href="https://www.99acres.com/real-estate-agents-in-mumbai-ffid" target="_blank" class="btn-open">Open listing</a>
+            <a href="https://www.99acres.com/real-estate-agents-in-mumbai-ffid" target="_blank" class="btn-search">99acres</a>
+          </div>
+        </div>
+        <div class="card yellow" style="animation-delay:0.67s">
+          <div class="card-num">38</div>
+          <div class="card-icp yellow-badge">Yellow</div>
+          <div class="card-name">Dev Associate</div>
+          <div class="card-zone">Borivali East</div>
+          <div class="card-actions">
+            <a href="https://www.99acres.com/real-estate-agents-in-mumbai-ffid" target="_blank" class="btn-open">Open listing</a>
+            <a href="https://www.99acres.com/real-estate-agents-in-mumbai-ffid" target="_blank" class="btn-search">99acres</a>
+          </div>
+        </div>
+        <div class="card green" style="animation-delay:0.68s">
+          <div class="card-num">39</div>
+          <div class="card-icp green-badge">Green</div>
+          <div class="card-name">Shreejiraj Property (Kand)</div>
+          <div class="card-zone">Kandivali East</div>
+          <div class="card-actions">
+            <a href="https://www.99acres.com/real-estate-agents-in-mumbai-ffid" target="_blank" class="btn-open">Open listing</a>
+            <a href="https://www.99acres.com/real-estate-agents-in-mumbai-ffid" target="_blank" class="btn-search">99acres</a>
+          </div>
+        </div>
+        <div class="card yellow" style="animation-delay:0.70s">
+          <div class="card-num">40</div>
+          <div class="card-icp yellow-badge">Yellow</div>
+          <div class="card-name">Jagruti Estate Agent</div>
+          <div class="card-zone">Kandivali West</div>
+          <div class="card-actions">
+            <a href="https://www.99acres.com/real-estate-agents-in-mumbai-ffid" target="_blank" class="btn-open">Open listing</a>
+            <a href="https://www.99acres.com/real-estate-agents-in-mumbai-ffid" target="_blank" class="btn-search">99acres</a>
+          </div>
+        </div>
+        <div class="card yellow" style="animation-delay:0.72s">
+          <div class="card-num">41</div>
+          <div class="card-icp yellow-badge">Yellow</div>
+          <div class="card-name">Arihant Housing</div>
+          <div class="card-zone">Kandivali West</div>
+          <div class="card-actions">
+            <a href="https://www.99acres.com/real-estate-agents-in-mumbai-ffid" target="_blank" class="btn-open">Open listing</a>
+            <a href="https://www.99acres.com/real-estate-agents-in-mumbai-ffid" target="_blank" class="btn-search">99acres</a>
+          </div>
+        </div>
+        <div class="card yellow" style="animation-delay:0.74s">
+          <div class="card-num">42</div>
+          <div class="card-icp yellow-badge">Yellow</div>
+          <div class="card-name">Shree Hinglaj Estate</div>
+          <div class="card-zone">Kandivali West</div>
+          <div class="card-actions">
+            <a href="https://www.99acres.com/real-estate-agents-in-mumbai-ffid" target="_blank" class="btn-open">Open listing</a>
+            <a href="https://www.99acres.com/real-estate-agents-in-mumbai-ffid" target="_blank" class="btn-search">99acres</a>
+          </div>
+        </div>
+        <div class="card yellow" style="animation-delay:0.76s">
+          <div class="card-num">43</div>
+          <div class="card-icp yellow-badge">Yellow</div>
+          <div class="card-name">Rajesh Realtor</div>
+          <div class="card-zone">Kandivali West</div>
+          <div class="card-actions">
+            <a href="https://www.99acres.com/real-estate-agents-in-mumbai-ffid" target="_blank" class="btn-open">Open listing</a>
+            <a href="https://www.99acres.com/real-estate-agents-in-mumbai-ffid" target="_blank" class="btn-search">99acres</a>
+          </div>
+        </div>
+        <div class="card yellow" style="animation-delay:0.77s">
+          <div class="card-num">44</div>
+          <div class="card-icp yellow-badge">Yellow</div>
+          <div class="card-name">Royal Dream Homes</div>
+          <div class="card-zone">Borivali East</div>
+          <div class="card-actions">
+            <a href="https://www.99acres.com/real-estate-agents-in-mumbai-ffid" target="_blank" class="btn-open">Open listing</a>
+            <a href="https://www.99acres.com/real-estate-agents-in-mumbai-ffid" target="_blank" class="btn-search">99acres</a>
+          </div>
+        </div>
+        <div class="card green" style="animation-delay:0.79s">
+          <div class="card-num">45</div>
+          <div class="card-icp green-badge">Green</div>
+          <div class="card-name">Greensquare Consultants</div>
+          <div class="card-zone">Mulund East</div>
+          <div class="card-actions">
+            <a href="https://www.99acres.com/real-estate-agents-in-mumbai-ffid" target="_blank" class="btn-open">Open listing</a>
+            <a href="https://www.99acres.com/real-estate-agents-in-mumbai-ffid" target="_blank" class="btn-search">99acres</a>
+          </div>
+        </div>
+        <div class="card green" style="animation-delay:0.81s">
+          <div class="card-num">46</div>
+          <div class="card-icp green-badge">Green</div>
+          <div class="card-name">GJR Real Estate</div>
+          <div class="card-zone">Chembur</div>
+          <div class="card-actions">
+            <a href="https://www.99acres.com/real-estate-agents-in-mumbai-ffid" target="_blank" class="btn-open">Open listing</a>
+            <a href="https://www.99acres.com/real-estate-agents-in-mumbai-ffid" target="_blank" class="btn-search">99acres</a>
+          </div>
+        </div>
+        <div class="card green" style="animation-delay:0.83s">
+          <div class="card-num">47</div>
+          <div class="card-icp green-badge">Green</div>
+          <div class="card-name">S B Reality</div>
+          <div class="card-zone">Chembur East</div>
+          <div class="card-actions">
+            <a href="https://www.99acres.com/real-estate-agents-in-mumbai-ffid" target="_blank" class="btn-open">Open listing</a>
+            <a href="https://www.99acres.com/real-estate-agents-in-mumbai-ffid" target="_blank" class="btn-search">99acres</a>
+          </div>
+        </div>
+        <div class="card green" style="animation-delay:0.85s">
+          <div class="card-num">48</div>
+          <div class="card-icp green-badge">Green</div>
+          <div class="card-name">Raha Relators Pvt. Ltd.</div>
+          <div class="card-zone">Chembur</div>
+          <div class="card-actions">
+            <a href="https://www.99acres.com/real-estate-agents-in-mumbai-ffid" target="_blank" class="btn-open">Open listing</a>
+            <a href="https://www.99acres.com/real-estate-agents-in-mumbai-ffid" target="_blank" class="btn-search">99acres</a>
+          </div>
+        </div>
+        <div class="card green" style="animation-delay:0.86s">
+          <div class="card-num">49</div>
+          <div class="card-icp green-badge">Green</div>
+          <div class="card-name">AD Realtors Pvt. Ltd.</div>
+          <div class="card-zone">Mahim</div>
+          <div class="card-actions">
+            <a href="https://www.99acres.com/real-estate-agents-in-mumbai-ffid" target="_blank" class="btn-open">Open listing</a>
+            <a href="https://www.99acres.com/real-estate-agents-in-mumbai-ffid" target="_blank" class="btn-search">99acres</a>
+          </div>
+        </div>
+        <div class="card green" style="animation-delay:0.88s">
+          <div class="card-num">50</div>
+          <div class="card-icp green-badge">Green</div>
+          <div class="card-name">Gupta & Sen Associates</div>
+          <div class="card-zone">Bandra/Andheri</div>
+          <div class="card-actions">
+            <a href="https://www.99acres.com/real-estate-agents-in-mumbai-ffid" target="_blank" class="btn-open">Open listing</a>
+            <a href="https://www.99acres.com/real-estate-agents-in-mumbai-ffid" target="_blank" class="btn-search">99acres</a>
+          </div>
+        </div>
+        <div class="card green" style="animation-delay:0.90s">
+          <div class="card-num">51</div>
+          <div class="card-icp green-badge">Green</div>
+          <div class="card-name">Cordeiro Real Estate</div>
+          <div class="card-zone">Bandra West</div>
+          <div class="card-actions">
+            <a href="https://www.99acres.com/real-estate-agents-in-mumbai-ffid" target="_blank" class="btn-open">Open listing</a>
+            <a href="https://www.99acres.com/real-estate-agents-in-mumbai-ffid" target="_blank" class="btn-search">99acres</a>
+          </div>
+        </div>
+        <div class="card green" style="animation-delay:0.92s">
+          <div class="card-num">52</div>
+          <div class="card-icp green-badge">Green</div>
+          <div class="card-name">Ahad Real Estate</div>
+          <div class="card-zone">Andheri East</div>
+          <div class="card-actions">
+            <a href="https://www.99acres.com/real-estate-agents-in-mumbai-ffid" target="_blank" class="btn-open">Open listing</a>
+            <a href="https://www.99acres.com/real-estate-agents-in-mumbai-ffid" target="_blank" class="btn-search">99acres</a>
+          </div>
+        </div>
+        <div class="card green" style="animation-delay:0.94s">
+          <div class="card-num">53</div>
+          <div class="card-icp green-badge">Green</div>
+          <div class="card-name">Arohi Real Estate Pvt Ltd</div>
+          <div class="card-zone">Mumbai Western</div>
+          <div class="card-actions">
+            <a href="https://www.99acres.com/real-estate-agents-in-mumbai-ffid" target="_blank" class="btn-open">Open listing</a>
+            <a href="https://www.99acres.com/real-estate-agents-in-mumbai-ffid" target="_blank" class="btn-search">99acres</a>
+          </div>
+        </div>
+        <div class="card yellow" style="animation-delay:0.95s">
+          <div class="card-num">54</div>
+          <div class="card-icp yellow-badge">Yellow</div>
+          <div class="card-name">Aadyant Realtors</div>
+          <div class="card-zone">Andheri/Goregaon</div>
+          <div class="card-actions">
+            <a href="https://www.99acres.com/real-estate-agents-in-mumbai-ffid" target="_blank" class="btn-open">Open listing</a>
+            <a href="https://www.99acres.com/real-estate-agents-in-mumbai-ffid" target="_blank" class="btn-search">99acres</a>
+          </div>
+        </div>
+        <div class="card green" style="animation-delay:0.97s">
+          <div class="card-num">55</div>
+          <div class="card-icp green-badge">Green</div>
+          <div class="card-name">Apex Properties Trading</div>
+          <div class="card-zone">Andheri East</div>
+          <div class="card-actions">
+            <a href="https://www.99acres.com/real-estate-agents-in-mumbai-ffid" target="_blank" class="btn-open">Open listing</a>
+            <a href="https://www.99acres.com/real-estate-agents-in-mumbai-ffid" target="_blank" class="btn-search">99acres</a>
+          </div>
+        </div>
+        <div class="card yellow" style="animation-delay:0.99s">
+          <div class="card-num">56</div>
+          <div class="card-icp yellow-badge">Yellow</div>
+          <div class="card-name">Choksi Estate Agency</div>
+          <div class="card-zone">Santacruz East</div>
+          <div class="card-actions">
+            <a href="https://www.99acres.com/real-estate-agents-in-mumbai-ffid" target="_blank" class="btn-open">Open listing</a>
+            <a href="https://www.99acres.com/real-estate-agents-in-mumbai-ffid" target="_blank" class="btn-search">99acres</a>
+          </div>
+        </div>
+        <div class="card green" style="animation-delay:1.01s">
+          <div class="card-num">57</div>
+          <div class="card-icp green-badge">Green</div>
+          <div class="card-name">Citi Realtors</div>
+          <div class="card-zone">Andheri West</div>
+          <div class="card-actions">
+            <a href="https://www.99acres.com/real-estate-agents-in-mumbai-ffid" target="_blank" class="btn-open">Open listing</a>
+            <a href="https://www.99acres.com/real-estate-agents-in-mumbai-ffid" target="_blank" class="btn-search">99acres</a>
+          </div>
+        </div>
+        <div class="card green" style="animation-delay:1.03s">
+          <div class="card-num">58</div>
+          <div class="card-icp green-badge">Green</div>
+          <div class="card-name">Classic Real Estate</div>
+          <div class="card-zone">Andheri/Vile Parle</div>
+          <div class="card-actions">
+            <a href="https://www.99acres.com/real-estate-agents-in-mumbai-ffid" target="_blank" class="btn-open">Open listing</a>
+            <a href="https://www.99acres.com/real-estate-agents-in-mumbai-ffid" target="_blank" class="btn-search">99acres</a>
+          </div>
+        </div>
+        <div class="card green" style="animation-delay:1.04s">
+          <div class="card-num">59</div>
+          <div class="card-icp green-badge">Green</div>
+          <div class="card-name">Classique Properties</div>
+          <div class="card-zone">Bandra/Khar</div>
+          <div class="card-actions">
+            <a href="https://www.99acres.com/real-estate-agents-in-mumbai-ffid" target="_blank" class="btn-open">Open listing</a>
+            <a href="https://www.99acres.com/real-estate-agents-in-mumbai-ffid" target="_blank" class="btn-search">99acres</a>
+          </div>
+        </div>
+        <div class="card green" style="animation-delay:1.06s">
+          <div class="card-num">60</div>
+          <div class="card-icp green-badge">Green</div>
+          <div class="card-name">Balaji Realtors</div>
+          <div class="card-zone">Andheri East</div>
+          <div class="card-actions">
+            <a href="https://www.99acres.com/real-estate-agents-in-mumbai-ffid" target="_blank" class="btn-open">Open listing</a>
+            <a href="https://www.99acres.com/real-estate-agents-in-mumbai-ffid" target="_blank" class="btn-search">99acres</a>
+          </div>
+        </div>
+        <div class="card yellow" style="animation-delay:1.08s">
+          <div class="card-num">61</div>
+          <div class="card-icp yellow-badge">Yellow</div>
+          <div class="card-name">Galaxy Consultant</div>
+          <div class="card-zone">Andheri/Goregaon</div>
+          <div class="card-actions">
+            <a href="https://www.99acres.com/real-estate-agents-in-mumbai-ffid" target="_blank" class="btn-open">Open listing</a>
+            <a href="https://www.99acres.com/real-estate-agents-in-mumbai-ffid" target="_blank" class="btn-search">99acres</a>
+          </div>
+        </div>
+        <div class="card green" style="animation-delay:1.10s">
+          <div class="card-num">62</div>
+          <div class="card-icp green-badge">Green</div>
+          <div class="card-name">Dolphin Estate Agency</div>
+          <div class="card-zone">Andheri West</div>
+          <div class="card-actions">
+            <a href="https://www.99acres.com/real-estate-agents-in-mumbai-ffid" target="_blank" class="btn-open">Open listing</a>
+            <a href="https://www.99acres.com/real-estate-agents-in-mumbai-ffid" target="_blank" class="btn-search">99acres</a>
+          </div>
+        </div>
+        <div class="card green" style="animation-delay:1.12s">
+          <div class="card-num">63</div>
+          <div class="card-icp green-badge">Green</div>
+          <div class="card-name">Greenlands Realty Pvt Ltd</div>
+          <div class="card-zone">Thane West</div>
+          <div class="card-actions">
+            <a href="https://www.99acres.com/real-estate-agents-in-mumbai-ffid" target="_blank" class="btn-open">Open listing</a>
+            <a href="https://www.99acres.com/real-estate-agents-in-mumbai-ffid" target="_blank" class="btn-search">99acres</a>
+          </div>
+        </div>
+        <div class="card green" style="animation-delay:1.13s">
+          <div class="card-num">64</div>
+          <div class="card-icp green-badge">Green</div>
+          <div class="card-name">Cosmo New Realty</div>
+          <div class="card-zone">Goregaon West</div>
+          <div class="card-actions">
+            <a href="https://www.99acres.com/real-estate-agents-in-mumbai-ffid" target="_blank" class="btn-open">Open listing</a>
+            <a href="https://www.99acres.com/real-estate-agents-in-mumbai-ffid" target="_blank" class="btn-search">99acres</a>
+          </div>
+        </div>
+        <div class="card yellow" style="animation-delay:1.15s">
+          <div class="card-num">65</div>
+          <div class="card-icp yellow-badge">Yellow</div>
+          <div class="card-name">Citi Associates</div>
+          <div class="card-zone">Vile Parle East</div>
+          <div class="card-actions">
+            <a href="https://www.99acres.com/real-estate-agents-in-mumbai-ffid" target="_blank" class="btn-open">Open listing</a>
+            <a href="https://www.99acres.com/real-estate-agents-in-mumbai-ffid" target="_blank" class="btn-search">99acres</a>
+          </div>
+        </div>
+        <div class="card green" style="animation-delay:1.17s">
+          <div class="card-num">66</div>
+          <div class="card-icp green-badge">Green</div>
+          <div class="card-name">Citizen Enterprises</div>
+          <div class="card-zone">Santacruz/Khar</div>
+          <div class="card-actions">
+            <a href="https://www.99acres.com/real-estate-agents-in-mumbai-ffid" target="_blank" class="btn-open">Open listing</a>
+            <a href="https://www.99acres.com/real-estate-agents-in-mumbai-ffid" target="_blank" class="btn-search">99acres</a>
+          </div>
+        </div>
+        <div class="card yellow" style="animation-delay:1.19s">
+          <div class="card-num">67</div>
+          <div class="card-icp yellow-badge">Yellow</div>
+          <div class="card-name">Concept Property & Estate</div>
+          <div class="card-zone">Malad West</div>
+          <div class="card-actions">
+            <a href="https://www.99acres.com/real-estate-agents-in-mumbai-ffid" target="_blank" class="btn-open">Open listing</a>
+            <a href="https://www.99acres.com/real-estate-agents-in-mumbai-ffid" target="_blank" class="btn-search">99acres</a>
+          </div>
+        </div>
+        <div class="card green" style="animation-delay:1.21s">
+          <div class="card-num">68</div>
+          <div class="card-icp green-badge">Green</div>
+          <div class="card-name">Choice Properties</div>
+          <div class="card-zone">Thane West</div>
+          <div class="card-actions">
+            <a href="https://www.99acres.com/real-estate-agents-in-mumbai-ffid" target="_blank" class="btn-open">Open listing</a>
+            <a href="https://www.99acres.com/real-estate-agents-in-mumbai-ffid" target="_blank" class="btn-search">99acres</a>
+          </div>
+        </div>
+        <div class="card yellow" style="animation-delay:1.22s">
+          <div class="card-num">69</div>
+          <div class="card-icp yellow-badge">Yellow</div>
+          <div class="card-name">Chetan Bhatt Estate</div>
+          <div class="card-zone">Ghatkopar West</div>
+          <div class="card-actions">
+            <a href="https://www.99acres.com/real-estate-agents-in-mumbai-ffid" target="_blank" class="btn-open">Open listing</a>
+            <a href="https://www.99acres.com/real-estate-agents-in-mumbai-ffid" target="_blank" class="btn-search">99acres</a>
+          </div>
+        </div>
+        <div class="card yellow" style="animation-delay:1.24s">
+          <div class="card-num">70</div>
+          <div class="card-icp yellow-badge">Yellow</div>
+          <div class="card-name">Comfort Home Guru</div>
+          <div class="card-zone">Jogeshwari East</div>
+          <div class="card-actions">
+            <a href="https://www.99acres.com/real-estate-agents-in-mumbai-ffid" target="_blank" class="btn-open">Open listing</a>
+            <a href="https://www.99acres.com/real-estate-agents-in-mumbai-ffid" target="_blank" class="btn-search">99acres</a>
+          </div>
+        </div>
+  <div class="empty" id="empty" style="display:none">No brokerages match your search.</div>
+</div>
+
+<footer class="footer">
+  Mumbai Iro.AI · Exp-7B Speed-to-Lead · 70 Brokerages · Research compiled March 2025 · Confidential
+</footer>
+
+<script>
+var currentFilter = 'all';
+
+function setFilter(f, btn) {
+  currentFilter = f;
+  document.querySelectorAll('.filter-btn').forEach(b => {
+    b.classList.remove('active','yellow-active');
+  });
+  if (f === 'yellow') btn.classList.add('yellow-active');
+  else btn.classList.add('active');
+  filterCards();
+}
+
+function filterCards() {
+  var q = document.getElementById('search').value.toLowerCase();
+  var cards = document.querySelectorAll('.card');
+  var shown = 0;
+  cards.forEach(function(c) {
+    var name = c.querySelector('.card-name').textContent.toLowerCase();
+    var zone = c.querySelector('.card-zone').textContent.toLowerCase();
+    var matchSearch = !q || name.includes(q) || zone.includes(q);
+    var matchFilter = currentFilter === 'all' || c.classList.contains(currentFilter);
+    var visible = matchSearch && matchFilter;
+    c.style.display = visible ? '' : 'none';
+    if (visible) shown++;
+  });
+  document.getElementById('count-badge').textContent = shown + ' shown';
+  document.getElementById('empty').style.display = shown === 0 ? '' : 'none';
+}
+
+function openAll() {
+  var cards = document.querySelectorAll('.card');
+  var count = 0;
+  cards.forEach(function(c) {
+    if (c.style.display !== 'none' && count < 10) {
+      var link = c.querySelector('.btn-open');
+      if (link) { window.open(link.href, '_blank'); count++; }
+    }
+  });
+  if (count >= 10) alert('Opening 10 tabs maximum to avoid browser blocking. Filter further to open specific sets.');
+}
+</script>
+</body>
+</html>
